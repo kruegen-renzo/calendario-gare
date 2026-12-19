@@ -18,6 +18,22 @@
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.4 var(--font)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+dialog{border:1px solid var(--line);border-radius:12px;padding:0;max-width:560px;width:calc(100% - 24px);color:var(--ink);background:var(--card);font:inherit}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.pd{padding:18px 18px 16px}
+.pd h3{font:700 22px/1.2 var(--disp);margin:0 0 6px}
+.pd .f{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+.pd .two{display:flex;gap:10px}.pd .two>div{flex:1;min-width:0}
+.pd .ctl{width:100%}
+.pcats{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:6px}
+.pcats label{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
+.pcats i{width:12px;height:12px;border-radius:3px;border:1px solid var(--line);display:inline-block}
+.pcnt{font-weight:700;margin:16px 0 10px}
+.pact{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.tg.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tg:disabled{opacity:.4;cursor:default}
+.mini{border:0;background:none;color:var(--accent);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:0 6px}
 </style>
 </head>
 <body>
@@ -123,9 +139,18 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <select id="zone" class="ctl" aria-label="Zona"><option value="">Tutte le zone</option></select>
 <input id="q" class="ctl search" type="search" placeholder="Cerca gara o circolo" autocomplete="off">
 <button id="onlysel" class="tg" type="button" aria-pressed="false">★ Solo segnate</button>
+<button id="mkpdf" class="tg" type="button">Crea PDF</button>
 <span class="seg"><button class="tg" id="vlist" type="button">Elenco</button><button class="tg" id="vgrid" type="button">Calendario</button></span>
 </div>
 <div id="out"></div>
+<dialog id="pdfd"><div class="pd"><h3>Crea PDF</h3>
+<div class="two"><div><label class="f" for="pf1">Dal mese</label><select id="pf1" class="ctl"></select></div><div><label class="f" for="pf2">Al mese</label><select id="pf2" class="ctl"></select></div></div>
+<label class="f" for="pz">Zona</label><select id="pz" class="ctl"></select>
+<div class="f">Categorie <button type="button" class="mini" id="pall">Tutte</button><button type="button" class="mini" id="pnone">Nessuna</button></div>
+<div class="pcats" id="pcats"></div>
+<div class="pcats" style="margin-top:12px"><label><input type="checkbox" id="pso"> Solo gare segnate con la stella</label></div>
+<p class="pcnt" id="pcnt"></p>
+<div class="pact"><button type="button" class="tg" id="pcancel">Annulla</button><button type="button" class="tg pri" id="pgo">Scarica PDF</button></div></div></dialog>
 <p class="help"><b>Calendario non ufficiale</b>, non affiliato alla Federazione Italiana Golf. Fonte: calendari federali dilettantistica, giovanile e giovanile zonale, aggiornati al 18/12/2026. Date e circoli possono cambiare: verifica sempre sul sito della federazione.</p>
 <p class="help">Tocca una gara per segnarla con la stella. Le gare segnate restano salvate su questo dispositivo.</p>
 <p class="help">Italian NextGen: gare non valide per l'Ordine di Merito. Circolo o zona «Da definire»: ancora da confermare. La gara giovanile Globale Jesolo del 21/03 compare una volta sola: nell'elenco federale è doppia, una come cancellata.</p>
@@ -214,6 +239,111 @@ document.addEventListener("click",ev=>{
 });
 $("zone").addEventListener("change",e=>{st.zone=e.target.value;render()});
 $("q").addEventListener("input",e=>{st.q=e.target.value.trim().toLowerCase();render()});
+
+const PW_={r:[278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584, 761, 556, 278, 222, 556, 333, 1000, 556, 556, 333, 1000, 667, 333, 1000, 278, 611, 278, 278, 222, 222, 333, 333, 350, 556, 1000, 333, 1000, 500, 333, 944, 278, 500, 667, 278, 333, 556, 556, 556, 556, 260, 556, 333, 737, 370, 556, 584, 333, 737, 333, 400, 584, 333, 333, 333, 556, 537, 278, 333, 333, 365, 556, 834, 834, 834, 611, 667, 667, 667, 667, 667, 667, 1000, 722, 667, 667, 667, 667, 278, 278, 278, 278, 722, 722, 778, 778, 778, 778, 778, 584, 778, 722, 722, 722, 722, 667, 667, 611, 556, 556, 556, 556, 556, 556, 889, 500, 556, 556, 556, 556, 278, 278, 278, 278, 556, 556, 556, 556, 556, 556, 556, 584, 611, 556, 556, 556, 556, 500, 556, 500],b:[278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 333, 333, 584, 584, 584, 611, 975, 722, 722, 722, 722, 667, 611, 778, 722, 278, 556, 722, 611, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 333, 278, 333, 584, 556, 333, 556, 611, 556, 611, 556, 333, 611, 611, 278, 278, 556, 278, 889, 611, 611, 611, 611, 389, 556, 333, 611, 556, 778, 556, 556, 500, 389, 280, 389, 584, 761, 556, 278, 278, 556, 500, 1000, 556, 556, 333, 1000, 667, 333, 1000, 278, 611, 278, 278, 278, 278, 500, 500, 350, 556, 1000, 333, 1000, 556, 333, 944, 278, 500, 667, 278, 333, 556, 556, 556, 556, 280, 556, 333, 737, 370, 556, 584, 333, 737, 333, 400, 584, 333, 333, 333, 611, 556, 278, 333, 333, 365, 556, 834, 834, 834, 611, 722, 722, 722, 722, 722, 722, 1000, 722, 667, 667, 667, 667, 278, 278, 278, 278, 722, 722, 778, 778, 778, 778, 778, 584, 778, 722, 722, 722, 722, 667, 667, 611, 556, 556, 556, 556, 556, 556, 889, 556, 556, 556, 556, 556, 278, 278, 278, 278, 611, 611, 611, 611, 611, 611, 611, 584, 611, 611, 611, 611, 611, 556, 611, 556]};
+const CPM={8211:150,8212:151,8216:145,8217:146,8220:147,8221:148,8364:128,8226:149,8230:133};
+function cb(ch){const c=ch.charCodeAt(0);if(c>=32&&c<127)return c;if(c>=160&&c<256)return c;return CPM[c]||63}
+function tw(s,b,z){const t=PW_[b?"b":"r"];let w=0;for(const ch of s)w+=t[cb(ch)-32]||278;return w*z/1000}
+function hx(s){let h="";for(const ch of s)h+=cb(ch).toString(16).padStart(2,"0");return "<"+h+">"}
+function wrap(s,b,z,max){const out=[];let cur="";
+ for(let w of String(s).split(/\s+/)){if(!w)continue;
+  while(tw(w,b,z)>max){let i=w.length;while(i>1&&tw(w.slice(0,i),b,z)>max)i--;if(cur){out.push(cur);cur=""}out.push(w.slice(0,i));w=w.slice(i)}
+  const t=cur?cur+" "+w:w;if(tw(t,b,z)<=max)cur=t;else{out.push(cur);cur=w}}
+ if(cur)out.push(cur);return out.length?out:[""]}
+function makePdf(list,info,lo,hi){
+ const PW=842,PH=595,M=30,FT=34,BOT=PH-FT;
+ const cols=[{x:M,w:100,h:"Data"},{x:M+100,w:250,h:"Gara"},{x:M+350,w:190,h:"Circolo"},{x:M+540,w:50,h:"Zona"},{x:M+590,w:192,h:"Categoria"}];
+ const rgb=h=>{const n=parseInt(h.slice(1),16);return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255].map(v=>v.toFixed(3)).join(" ")};
+ const pages=[];let ops=[],y=0;
+ const T=(s,x,yt,z,b,c)=>ops.push(`BT ${c?rgb(c):"0 0 0"} rg /F${b?2:1} ${z} Tf ${x.toFixed(2)} ${(PH-yt).toFixed(2)} Td ${hx(s)} Tj ET`);
+ const R=(x,yt,w,h,c)=>ops.push(`${rgb(c)} rg ${x.toFixed(2)} ${(PH-yt-h).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f`);
+ const L=(x1,y1,x2,y2,w)=>ops.push(`0 0 0 RG ${w} w ${x1.toFixed(2)} ${(PH-y1).toFixed(2)} m ${x2.toFixed(2)} ${(PH-y2).toFixed(2)} l S`);
+ function head(){R(M,y,PW-2*M,18,"#164193");cols.forEach(c=>T(c.h,c.x+(c.h==="Data"?10:6),y+12.5,9,1,"#FFFFFF"));y+=18}
+ function np(first){if(ops.length)pages.push(ops);ops=[];y=M;
+  if(first){T("Calendario gare 2027",M,y+16,20,1,"#164193");y+=28;
+   info.lines.forEach(l=>wrap(l,0,10,PW-2*M).forEach(t=>{T(t,M,y+9,10,0);y+=13}));y+=8}
+  else{T("Calendario gare 2027 · "+info.short,M,y+9,9,0);y+=16}
+  head()}
+ np(true);
+ const groups=[];
+ list.forEach(e=>{const m=Math.max(lo,pd(e.s).getMonth());let g=groups.find(x=>x.m===m);if(!g){g={m,l:[]};groups.push(g)}g.l.push(e)});
+ groups.sort((a,b)=>a.m-b.m);
+ const rowOf=e=>{const c=[dr(e),e.n,e.c,e.z==="N/D"?"Da def.":"Zona "+e.z,CATS[e.k].n];
+  const ls=[wrap(c[0],0,9,cols[0].w-16),wrap(c[1],0,9,cols[1].w-12),wrap(c[2],0,9,cols[2].w-12),wrap(c[3],0,9,cols[3].w-8),wrap(c[4],0,9,cols[4].w-12-11)];
+  const n=Math.max(...ls.map(a=>a.length));return {ls,n,h:n*11+8}};
+ groups.forEach(g=>{
+  const rows=g.l.map(rowOf);
+  if(hi>lo){if(y+20+rows[0].h>BOT)np(false);R(M,y,PW-2*M,20,"#E8EDF7");T(`${MESI[g.m]} 2027 · ${g.l.length} gare`,M+10,y+14,10.5,1);y+=20}
+  g.l.forEach((e,i)=>{const r=rows[i];if(y+r.h>BOT)np(false);
+   R(M,y,4,r.h,col(e));
+   r.ls[0].forEach((t,j)=>T(t,cols[0].x+10,y+12+j*11,9,0));
+   r.ls[1].forEach((t,j)=>T(t,cols[1].x+6,y+12+j*11,9,0));
+   r.ls[2].forEach((t,j)=>T(t,cols[2].x+6,y+12+j*11,9,0));
+   r.ls[3].forEach((t,j)=>T(t,cols[3].x+6,y+12+j*11,9,0));
+   R(cols[4].x+6,y+5,7,7,col(e));
+   r.ls[4].forEach((t,j)=>T(t,cols[4].x+17,y+12+j*11,9,0));
+   L(M,y+r.h,PW-M,y+r.h,0.5);y+=r.h})});
+ pages.push(ops);
+ const n=pages.length;
+ pages.forEach((p,i)=>{ops=p;L(M,BOT+4,PW-M,BOT+4,0.5);
+  T("Calendario non ufficiale, non affiliato alla Federazione Italiana Golf. Fonte: calendari federali, aggiornati al 18/12/2026. Verifica sempre sul sito della federazione.",M,BOT+16,7.5,0);
+  const pg=`Pagina ${i+1} di ${n}`;T(pg,PW-M-tw(pg,0,8),BOT+16,8,0)});
+ let body="%PDF-1.4\n";const offs=[];
+ const add=(id,s)=>{offs[id]=body.length;body+=id+" 0 obj\n"+s+"\nendobj\n"};
+ const kids=pages.map((_,i)=>(7+2*i)+" 0 R").join(" ");
+ add(1,"<< /Type /Catalog /Pages 2 0 R >>");
+ add(2,`<< /Type /Pages /Kids [${kids}] /Count ${n} >>`);
+ add(3,"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+ add(4,"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+ add(5,"<< /Title (Calendario gare 2027) >>");
+ pages.forEach((p,i)=>{const c=p.join("\n");
+  add(6+2*i,`<< /Length ${c.length} >>\nstream\n${c}\nendstream`);
+  add(7+2*i,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6+2*i} 0 R >>`)});
+ const tot=5+2*n;const xo=body.length;
+ body+=`xref\n0 ${tot+1}\n0000000000 65535 f \n`;
+ for(let i=1;i<=tot;i++)body+=String(offs[i]).padStart(10,"0")+" 00000 n \n";
+ body+=`trailer\n<< /Size ${tot+1} /Root 1 0 R /Info 5 0 R >>\nstartxref\n${xo}\n%%EOF\n`;
+ const bytes=new Uint8Array(body.length);for(let i=0;i<body.length;i++)bytes[i]=body.charCodeAt(i)&255;
+ return {bytes,n};
+}
+
+function pdfSel(){const a=+$("pf1").value,b=+$("pf2").value;const lo=Math.min(a,b),hi=Math.max(a,b);
+ const cats=new Set([...document.querySelectorAll("#pcats input:checked")].map(x=>x.value));
+ const z=$("pz").value,only=$("pso").checked;
+ const list=DATA.filter(e=>cats.has(e.k)&&(!z||e.z===z)&&(!only||sel.has(key(e)))&&(()=>{for(let m=lo;m<=hi;m++)if(inMonth(e,m))return true;return false})())
+  .sort((x,y)=>x.s<y.s?-1:x.s>y.s?1:(x.e<y.e?-1:x.e>y.e?1:(x.n<y.n?-1:1)));
+ return {lo,hi,cats,z,only,list}}
+function pdfInfo(o){
+ const per=o.lo===0&&o.hi===11?"Tutto il 2027":o.lo===o.hi?MESI[o.lo]+" 2027":MESI[o.lo]+" – "+MESI[o.hi]+" 2027";
+ const zt=!o.z?"tutte le zone":o.z==="N/D"?"zona da definire":"Zona "+o.z;
+ const all=o.cats.size===Object.keys(CATS).length;
+ const ct=all?"tutte":Object.keys(CATS).filter(k=>o.cats.has(k)).map(k=>SHORT[k]).join(", ");
+ return {short:per,lines:[`Periodo: ${per} · Zona: ${zt} · ${o.list.length} gare`+(o.only?" · solo gare segnate":""),`Categorie: ${ct}`]}}
+function pdfRefresh(){const o=pdfSel();$("pcnt").textContent=o.list.length===1?"1 gara nel PDF":o.list.length+" gare nel PDF";$("pgo").disabled=!o.list.length}
+function pdfOpen(){
+ if(!$("pf1").options.length){
+  const mo=MESI.map((m,i)=>`<option value="${i}">${m}</option>`).join("");$("pf1").innerHTML=mo;$("pf2").innerHTML=mo;
+  $("pz").innerHTML=$("zone").innerHTML;
+  $("pcats").innerHTML=Object.entries(CATS).map(([g,o])=>`<label><input type="checkbox" value="${g}"><i style="background:${o.c}"></i>${SHORT[g]}</label>`).join("")}
+ const all=st.month==="all";$("pf1").value=all?0:st.month;$("pf2").value=all?11:st.month;
+ $("pz").value=st.zone;$("pso").checked=st.only;
+ document.querySelectorAll("#pcats input").forEach(x=>x.checked=st.g.has(x.value));
+ pdfRefresh();$("pdfd").showModal()}
+function pdfGo(){const o=pdfSel();if(!o.list.length)return;
+ const r=makePdf(o.list,pdfInfo(o),o.lo,o.hi);
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([r.bytes],{type:"application/pdf"}));
+ a.download="Calendario-gare-2027"+(o.lo===o.hi?"-"+MESI[o.lo]:"")+".pdf";document.body.appendChild(a);a.click();
+ setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);$("pdfd").close()}
+$("mkpdf").addEventListener("click",pdfOpen);
+$("pcancel").addEventListener("click",()=>$("pdfd").close());
+$("pgo").addEventListener("click",pdfGo);
+$("pall").addEventListener("click",()=>{document.querySelectorAll("#pcats input").forEach(x=>x.checked=true);pdfRefresh()});
+$("pnone").addEventListener("click",()=>{document.querySelectorAll("#pcats input").forEach(x=>x.checked=false);pdfRefresh()});
+$("pf1").addEventListener("change",()=>{if(+$("pf2").value<+$("pf1").value)$("pf2").value=$("pf1").value;pdfRefresh()});
+$("pf2").addEventListener("change",()=>{if(+$("pf1").value>+$("pf2").value)$("pf1").value=$("pf2").value;pdfRefresh()});
+$("pz").addEventListener("change",pdfRefresh);$("pso").addEventListener("change",pdfRefresh);
+$("pcats").addEventListener("change",pdfRefresh);
+$("pdfd").addEventListener("click",ev=>{if(ev.target===$("pdfd"))$("pdfd").close()});
 const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
 async function unlock(pw){
  const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
