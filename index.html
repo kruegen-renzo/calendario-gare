@@ -185,7 +185,7 @@ function inMonth(e,m){const a=new Date(2027,m,1),b=new Date(2027,m+1,0);return p
 function dr(e){const a=pd(e.s),b=pd(e.e);const f=d=>GS[d.getDay()]+" "+d.getDate();if(e.s===e.e)return f(a);const mm=a.getMonth()!==b.getMonth();const ms=d=>" "+MESI[d.getMonth()].slice(0,3).toLowerCase();return f(a)+(mm?ms(a):"")+" – "+f(b)+(mm?ms(b):"")}
 function shortName(n){return n.replace(/Circuito Teodoro Soldati|Teodoro Soldati/,"T. Soldati")}
 function setup(){
- $("types").innerHTML=Object.entries(CATS).map(([g,o])=>`<button type="button" class="type" data-g="${g}" title="${o.n}" aria-pressed="true"><i style="background:${o.c}"></i><span>${SHORT[g]}</span></button>`).join("");
+ $("types").innerHTML=`<button type="button" class="type" data-all="1"><span>Tutte</span></button><button type="button" class="type" data-all="0"><span>Nessuna</span></button>`+Object.entries(CATS).map(([g,o])=>`<button type="button" class="type" data-g="${g}" title="${o.n}" aria-pressed="true"><i style="background:${o.c}"></i><span>${SHORT[g]}</span></button>`).join("");
  $("zone").innerHTML+=["1","2","3","4","5","6","7"].map(z=>`<option value="${z}">Zona ${z}</option>`).join("")+`<option value="N/D">Zona da definire</option>`;
  $("months").innerHTML=MESI.map((m,i)=>`<button type="button" class="mb" data-m="${i}">${m.slice(0,3)}</button>`).join("")+`<button type="button" class="mb" data-m="all">Tutti i mesi</button>`;
 }
@@ -229,6 +229,7 @@ function toggle(id){const k=decodeURIComponent(id);sel.has(k)?sel.delete(k):sel.
 document.addEventListener("click",ev=>{
  const t=ev.target.closest("button");if(!t)return;
  if(t.dataset.g){const g=t.dataset.g;st.g.has(g)?st.g.delete(g):st.g.add(g);t.setAttribute("aria-pressed",st.g.has(g));render()}
+ else if(t.dataset.all){st.g=t.dataset.all==="1"?new Set(Object.keys(CATS)):new Set();document.querySelectorAll("#types .type[data-g]").forEach(x=>x.setAttribute("aria-pressed",st.g.has(x.dataset.g)));render()}
  else if(t.dataset.m){st.month=t.dataset.m==="all"?"all":+t.dataset.m;render()}
  else if(t.dataset.id)toggle(t.dataset.id);
  else if(t.id==="prev"&&st.month!=="all"&&st.month>0){st.month--;render()}
